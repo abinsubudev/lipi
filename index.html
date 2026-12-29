@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lipi: type Manglish, get Malayalam</title>
+  <meta name="description" content="Type Malayalam the way you text it and copy it in Malayalam script.">
+  <meta name="theme-color" content="#eaedf8">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Lipi</h1>
+    <p>Type Manglish, get Malayalam.</p>
+  </header>
+
+  <main>
+    <section class="pane typed">
+      <div class="bar">
+        <label for="input">Manglish</label>
+        <button type="button" id="clear" class="quiet">Clear</button>
+      </div>
+      <textarea id="input" rows="3" spellcheck="false" autocapitalize="none" autocorrect="off" autocomplete="off" placeholder="Start typing here"></textarea>
+      <div id="examples">
+        <p>Or try one of these</p>
+        <button type="button">sukhamano?</button>
+        <button type="button">njan veettil undu</button>
+        <button type="button">naale kaanaam</button>
+      </div>
+    </section>
+
+    <section class="pane result" id="result">
+      <div class="bar">
+        <h2>Malayalam</h2>
+        <p id="to-check"></p>
+      </div>
+      <div id="output" lang="ml"></div>
+      <div id="choices" role="group" aria-label="Other spellings" hidden></div>
+      <div class="actions">
+        <button type="button" id="copy">Copy text</button>
+        <a id="whatsapp" target="_blank" rel="noopener">Send on WhatsApp</a>
+      </div>
+    </section>
+
+    <p id="status" role="status"><span></span> <button type="button" id="undo" hidden>Undo</button></p>
+
+    <section class="keys">
+      <h2>Need an exact letter?</h2>
+      <p>Tap one to add it. Capitals matter: <b>n</b> is <span lang="ml">ന</span>, <b>N</b> is <span lang="ml">ണ</span>.</p>
+      <div id="chart"></div>
+    </section>
+  </main>
+
+  <script src="words.js"></script>
+  <script src="lipi.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
