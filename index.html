@@ -1,58 +1,135 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-IN">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Lipi: type Manglish, get Malayalam</title>
-  <meta name="description" content="Type Malayalam the way you text it and copy it in Malayalam script.">
-  <meta name="theme-color" content="#eaedf8">
-  <link rel="stylesheet" href="style.css">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Lipi: Manglish and English to Malayalam</title>
+    <meta name="description" content="Type Manglish or English and get Malayalam you can copy, send on WhatsApp or read out loud.">
+    <meta name="theme-color" content="#EAEDF8">
+    <link rel="stylesheet" href="bootstrap.min.css">
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header>
-    <h1>Lipi</h1>
-    <p>Type Manglish, get Malayalam.</p>
-  </header>
 
-  <main>
-    <section class="pane typed">
-      <div class="bar">
-        <label for="input">Manglish</label>
-        <button type="button" id="clear" class="quiet">Clear</button>
-      </div>
-      <textarea id="input" rows="3" spellcheck="false" autocapitalize="none" autocorrect="off" autocomplete="off" placeholder="Start typing here"></textarea>
-      <div id="examples">
-        <p>Or try one of these</p>
-        <button type="button">sukhamano?</button>
-        <button type="button">njan veettil undu</button>
-        <button type="button">naale kaanaam</button>
-      </div>
-    </section>
+    <!-- header -->
+    <header class="site-header">
+        <div class="custom-container">
+            <div class="site-header-inner">
+                <a class="site-logo" href="./">Lipi</a>
+                <a class="site-link" href="https://github.com/abinsubudev/lipi">See the code</a>
+            </div>
+        </div>
+    </header>
 
-    <section class="pane result" id="result">
-      <div class="bar">
-        <h2>Malayalam</h2>
-        <p id="to-check"></p>
-      </div>
-      <div id="output" lang="ml"></div>
-      <div id="choices" role="group" aria-label="Other spellings" hidden></div>
-      <div class="actions">
-        <button type="button" id="copy">Copy text</button>
-        <a id="whatsapp" target="_blank" rel="noopener">Send on WhatsApp</a>
-      </div>
-    </section>
+    <main>
 
-    <p id="status" role="status"><span></span> <button type="button" id="undo" hidden>Undo</button></p>
+        <!-- converter -->
+        <section class="converter">
+            <div class="custom-container">
+                <div class="converter-head">
+                    <h1 class="converter-title">Type it your way.<br>Send it in Malayalam.</h1>
+                    <div class="mode" role="group" aria-label="What you are typing">
+                        <button class="mode-button" type="button" data-mode="manglish">Manglish</button>
+                        <button class="mode-button" type="button" data-mode="english">English</button>
+                    </div>
+                </div>
 
-    <section class="keys">
-      <h2>Need an exact letter?</h2>
-      <p>Tap one to add it. Capitals matter: <b>n</b> is <span lang="ml">ന</span>, <b>N</b> is <span lang="ml">ണ</span>.</p>
-      <div id="chart"></div>
-    </section>
-  </main>
+                <div class="row converter-row">
+                    <div class="col-lg-6 converter-col">
+                        <div class="pane pane-typed">
+                            <div class="pane-bar">
+                                <label class="pane-label" for="input" id="input-label"></label>
+                                <button class="text-button" type="button" id="clear">Clear</button>
+                            </div>
+                            <textarea class="pane-input" id="input" rows="2" spellcheck="false" autocapitalize="none" autocorrect="off" autocomplete="off"></textarea>
+                            <div class="pane-foot">
+                                <div class="examples" id="examples"></div>
+                                <div class="translate" id="translate-bar">
+                                    <p class="translate-note" id="translate-note"></p>
+                                    <button class="btn-blue" type="button" id="translate">Translate</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-6 converter-col">
+                        <div class="pane pane-result" id="result">
+                            <div class="glyph" aria-hidden="true"><span class="glyph-letter" id="glyph" lang="ml">ലി</span></div>
+                            <div class="pane-bar">
+                                <h2 class="pane-label">Malayalam</h2>
+                                <p class="to-check" id="to-check"></p>
+                            </div>
+                            <div class="output" id="output" lang="ml"></div>
+                            <p class="say" id="say" hidden><span class="say-label">Say it</span> <span id="say-text"></span></p>
+                            <div class="choices" id="choices" role="group" aria-label="Other spellings" hidden></div>
+                            <div class="actions" id="actions">
+                                <button class="btn-white" type="button" id="copy">Copy text</button>
+                                <a class="btn-line" id="whatsapp" target="_blank" rel="noopener">Send on WhatsApp</a>
+                                <button class="btn-line" type="button" id="listen" hidden>Listen</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
 
-  <script src="words.js"></script>
-  <script src="lipi.js"></script>
-  <script src="app.js"></script>
+                <p class="status" role="status"><span id="status-text"></span> <button class="text-button" type="button" id="undo" hidden>Undo</button></p>
+            </div>
+        </section>
+
+        <!-- for Manglish: letters and remembered words -->
+        <section class="extras" id="extras-manglish">
+            <div class="custom-container">
+                <div class="bento">
+                    <div class="bento-box bento-main">
+                        <h2 class="bento-title">Need an exact letter?</h2>
+                        <p class="bento-text">Tap one to add it. Capitals matter: <b>n</b> is <span lang="ml">ന</span>, <b>N</b> is <span lang="ml">ണ</span>.</p>
+                        <div class="letters" id="letters"></div>
+                    </div>
+                    <div class="bento-box bento-side">
+                        <h2 class="bento-title">Words you’ve corrected</h2>
+                        <p class="bento-text" id="picked-empty">Tap any Malayalam word to change its spelling. Lipi remembers it here for next time.</p>
+                        <ul class="picked" id="picked"></ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- for English: phrases and recent translations -->
+        <section class="extras" id="extras-english">
+            <div class="custom-container">
+                <div class="bento">
+                    <div class="bento-box bento-main">
+                        <div class="phrases-head">
+                            <h2 class="bento-title">Everyday phrases</h2>
+                            <div class="topics" id="topics" role="group" aria-label="Topic"></div>
+                        </div>
+                        <div class="row phrases" id="phrases"></div>
+                    </div>
+                    <div class="bento-box bento-side">
+                        <div class="recent-head">
+                            <h2 class="bento-title">Recent</h2>
+                            <button class="text-button" type="button" id="recent-clear">Clear all</button>
+                        </div>
+                        <p class="bento-text" id="recent-empty">Your last few translations stay here, so you can open them again without a connection.</p>
+                        <ul class="recent" id="recent"></ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- footer -->
+    <footer class="site-footer">
+        <div class="custom-container">
+            <div class="site-footer-inner">
+                <p class="site-footer-text">Made by <a class="site-link" href="https://abinsubudev.github.io">Abin Subu</a></p>
+                <p class="site-footer-text">Manglish is converted on your device. English is translated by <a class="site-link" href="https://mymemory.translated.net">MyMemory</a>.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="words.js"></script>
+    <script src="phrases.js"></script>
+    <script src="lipi.js"></script>
+    <script src="translate.js"></script>
+    <script src="app.js"></script>
 </body>
 </html>

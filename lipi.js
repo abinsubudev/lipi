@@ -179,7 +179,59 @@
     return { suggest, isUnsure };
   }
 
-  const api = { createConverter, transliterate, soundOfMalayalam, soundOfManglish };
+  // Malayalam -> Manglish, for reading a word out loud. Groups that aren't said letter by letter come first.
+  const SPOKEN = {
+    സ്റ്റ: "st", ന്റ: "nt", ങ്ങ: "ng", ങ്ക: "nk", ഞ്ച: "nch", ഞ്ഞ: "nj", റ്റ: "tt", ട്ട: "tt", ത്ത: "th",
+    ണ്ട: "nd", ച്ച: "ch", ച്ഛ: "chh", ക്ഷ: "ksh", മ്പ: "mb", ദ്ധ: "dh", "ംഗ": "ng",
+    ക: "k", ഖ: "kh", ഗ: "g", ഘ: "gh", ങ: "ng", ച: "ch", ഛ: "chh", ജ: "j", ഝ: "jh", ഞ: "nj",
+    ട: "t", ഠ: "t", ഡ: "d", ഢ: "d", ണ: "n", ത: "th", ഥ: "th", ദ: "d", ധ: "dh", ന: "n",
+    പ: "p", ഫ: "f", ബ: "b", ഭ: "bh", മ: "m", യ: "y", ര: "r", റ: "r", ല: "l", ള: "l", ഴ: "zh",
+    വ: "v", ശ: "sh", ഷ: "sh", സ: "s", ഹ: "h",
+  };
+  const SPOKEN_VOWELS = {
+    അ: "a", ആ: "aa", ഇ: "i", ഈ: "ee", ഉ: "u", ഊ: "oo", ഋ: "ru", എ: "e", ഏ: "e", ഐ: "ai", ഒ: "o", ഓ: "o", ഔ: "au",
+    ൻ: "n", ൺ: "n", ൽ: "l", ൾ: "l", ർ: "r", "ം": "m", "ഃ": "h",
+  };
+  const SPOKEN_SIGNS = {
+    "ാ": "aa", "ി": "i", "ീ": "ee", "ു": "u", "ൂ": "oo", "ൃ": "ru", "െ": "e", "േ": "e", "ൈ": "ai", "ൊ": "o", "ോ": "o", "ൗ": "au", "ൌ": "au",
+  };
+  const SPOKEN_GROUPS = Object.keys(SPOKEN).sort((a, b) => b.length - a.length);
+
+  function romaniseWord(word) {
+    let out = "";
+    for (let i = 0; i < word.length;) {
+      const group = SPOKEN_GROUPS.find((g) => word.startsWith(g, i));
+      if (!group) {
+        out += SPOKEN_VOWELS[word[i]] ?? "";
+        i++;
+        continue;
+      }
+      // a single ട between vowels is soft: വീട് is veedu
+      out += group === "ട" && /[aeiou]$/.test(out) ? "d" : SPOKEN[group];
+      i += group.length;
+
+      if (word[i] in SPOKEN_SIGNS) {
+        out += SPOKEN_SIGNS[word[i]];
+        i++;
+        if (word[i] === VIRAMA) i++; // the older spelling, ഉണ്ടു്
+      } else if (word[i] === VIRAMA) {
+        i++;
+        if (i === word.length && group !== "സ") out += "u"; // the short sound at the end of ഉണ്ട്
+      } else {
+        out += "a";
+      }
+    }
+    return out;
+  }
+
+  function romanise(text) {
+    return text
+      .replace(/[\u200c\u200d]/g, "")
+      .replace(/ൻ്?റ/g, "ന്റ")
+      .replace(/[\u0d00-\u0d7f]+/g, romaniseWord);
+  }
+
+  const api = { createConverter, transliterate, romanise, soundOfMalayalam, soundOfManglish };
   if (typeof module !== "undefined") module.exports = api;
   else root.Lipi = api;
 })(globalThis);
